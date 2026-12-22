@@ -1,22 +1,32 @@
-"""A tiny confession machine for the reply that existed only mentally."""
+"""Shower-acoustics alibi for a reply that never left the bathroom."""
 
+import os
 from pathlib import Path
 
-MENTAL_DRAFT = (
-    "I read it, composed a perfect reply in my head, felt the social debt "
-    "was paid, and then my brain archived you under 'handled'."
+SHOWER_SPEECH = (
+    "Sorry — I delivered the perfect reply in the shower, but my phone, "
+    "jealous of the acoustics and not even present, refused to transcribe it."
 )
 
 
-def deliver_forgotten_reply() -> str:
-    if not MENTAL_DRAFT.strip() or len(MENTAL_DRAFT) > 200:
-        raise ValueError("reply excuse must be non-empty and within 200 chars")
-    destination = Path("/output/entry.txt")
-    destination.parent.mkdir(parents=True, exist_ok=True)
-    destination.write_text(MENTAL_DRAFT + "\n", encoding="utf-8")
-    print(MENTAL_DRAFT)
-    return MENTAL_DRAFT
+def steam_clears() -> str:
+    """Return the excuse exactly as it should be judged."""
+    return SHOWER_SPEECH.strip()
+
+
+def leave_a_note_on_the_mirror(line: str) -> None:
+    """Persist the line for the harness when an output folder is ready."""
+    output_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
+    if output_dir.is_dir() and os.access(output_dir, os.W_OK):
+        (output_dir / "entry.txt").write_text(line + "\n", encoding="utf-8")
+
+
+def main() -> None:
+    excuse = steam_clears()
+    assert "\n" not in excuse and len(excuse) <= 200, "one line, max 200 chars"
+    leave_a_note_on_the_mirror(excuse)
+    print(excuse)
 
 
 if __name__ == "__main__":
-    deliver_forgotten_reply()
+    main()
